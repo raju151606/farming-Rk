@@ -13,9 +13,9 @@ Every record page renders the defining file's narrative. Relationships, observat
 | Array | Required fields and purpose |
 | --- | --- |
 | `entities` | `id`, `type`, `name`. Optional `summary`, `aliases` and legacy `profile`. |
-| `relationships` | `from`, `type`, `to`, `evidence` (source IDs). Optional `qualifier`. Company relationships also require `counterparty` as `potential`, `confirmed` or `research_pending`. |
+| `relationships` | `from`, `type`, `to`, `evidence` (source IDs). Optional `qualifier`. Company relationships also require `counterparty` as `potential`, `confirmed` or `research_pending`. Trade relationships (`imported_from`, `exported_to`) support optional `reportingCountry` (country ID; defaults to `country:india` when omitted). |
 | `sources` | `id` using `source:`, `name`, `status`. Optional HTTP(S) `url` and `note`. |
-| `observations` | `id` using `obs:`, `entity`, `metric`, `value`, `period`, `geography`, `scope`, `status`, `evidence`. Include `unit` and `currency` where applicable. Optional `geoEntity`, `partner` (country IDs), `hs`, `nomenclature`, `methodology`, `forecast`. |
+| `observations` | `id` using `obs:`, `entity`, `metric`, `value`, `period`, `geography`, `scope`, `status`, `evidence`. Include `unit` and `currency` where applicable. Optional `geoEntity` (reporting country ID), `partner` (trading partner country ID), `hs`, `nomenclature`, `methodology`, `forecast`. |
 | `models` | `id` using `model:`, agricultural `entity`, `name`, `plantation`, `unit`, `currency` (INR), `status`, `evidence`, `scenarios`. |
 
 Supported entity types are `finished_product`, `industry`, `industrial_material`, `processed_material`, `crop`, `species`, `variety`, `plant_part`, `process`, `country` and `company`.
@@ -25,6 +25,8 @@ Supported entity types are `finished_product`, `industry`, `industrial_material`
 Use the documented direction even when the intended browsing starts at the other end. The build derives both incoming and outgoing indexes. For example, a product points to its ingredient with `uses_ingredient`; the same edge lets the ingredient open the product. A typical backward path continues with `made_from` to a processed material, then `harvested_from` to a plant part. The source crop or species points to its part with `has_part`. A crop can point to a species with `has_species`; a species can point to a variety with `has_variety`.
 
 Additional supported relations include `processed_into`, `uses_process`, `used_by`, `alternative_to`, `manufactured_by`, `supplied_by`, `buys`, `exported_to` and `imported_from`. See [the validator](research.mjs) for allowed endpoint types. A country is a trading geography, and a named company is a counterparty only when evidence supports it.
+
+For bilateral trade relationships (`imported_from` and `exported_to`), `from` is the traded product, material or crop and `to` is the trading partner country. Use optional `reportingCountry` (a `country:` ID) when the reporting jurisdiction is not India; when omitted, India is assumed as the reporting country in display views. Similarly, set `geoEntity` on trade observations to the reporting country ID, `geography` to `"Global"` for worldwide series, and `partner` to the partner country ID for bilateral shares, values or quantities so partner-specific figures remain distinct from total national imports or exports.
 
 ### Observations and units
 

@@ -1,7 +1,12 @@
 ;(() => {
-  const { db, esc, title, type, money, format, preferences, save, entityLink, exploreURL, shortlistButton, evidence } = workspace
+  const ws = window.workspace
   const shortlist = document.getElementById('shortlist')
   const portfolio = document.getElementById('portfolio')
+  if (!ws || !ws.db || !window.domain || !shortlist || !portfolio) {
+    ws?.reportError?.('Planner prerequisites failed to load.')
+    return
+  }
+  const { db, esc, title, type, money, format, preferences, save, entityLink, exploreURL, shortlistButton, evidence, reportError } = ws
   const defaultYear = new Date().getFullYear()
   const acreage = value => value === null ? 'Unavailable' : format(value) + ' acres'
   const attrs = record => Object.entries(record).map(([key, value]) => ` ${key}="${esc(value)}"`).join('')
@@ -172,7 +177,7 @@
     const plan = effectivePlan(id)
     const { name } = control
     const value = control.type === 'checkbox' ? control.checked :
-      control.type === 'number' ? (control.value === '' || !control.validity.valid ? null : control.valueAsNumber) : control.value
+      control.type === 'number' ? (control.value === '' || !control.validity.valid || !Number.isFinite(control.valueAsNumber) ? null : control.valueAsNumber) : control.value
     if (['model', 'variant'].includes(name)) {
       if (!value) return
       setPlan(id, name === 'model' ? { model: value, variant: 'base' } : { variant: value })
@@ -216,5 +221,10 @@
     portfolio.querySelector('[name="land"]')?.focus()
   })
   document.addEventListener('shortlistchange', render.bind(null, null, null))
-  render()
+  try {
+    render()
+    window.__plannerReady = true
+  } catch (error) {
+    reportError(error?.message || String(error))
+  }
 })()

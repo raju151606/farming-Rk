@@ -129,6 +129,11 @@ export async function readResearch(directory) {
     if (from?.type === 'company' || to?.type === 'company') {
       require(['potential', 'confirmed', 'research_pending'].includes(row.counterparty), row.file, row.id + ' needs a counterparty status')
     }
+    if (row.reportingCountry !== undefined) {
+      const reporter = entity(row.reportingCountry, row.file)
+      require(['imported_from', 'exported_to'].includes(row.type) && reporter?.type === 'country' && row.reportingCountry !== row.to,
+        row.file, row.id + ' has invalid reportingCountry')
+    }
     evidence(row)
   }
   for (const row of observations.values()) {
@@ -180,6 +185,6 @@ export async function readResearch(directory) {
 }
 
 function relationshipId(row) {
-  const key = JSON.stringify([row.from, row.type, row.to])
+  const key = JSON.stringify([row.from, row.type, row.to, ...(row.reportingCountry ? [row.reportingCountry] : [])])
   return 'edge:' + createHash('sha256').update(key).digest('hex').slice(0, 24)
 }

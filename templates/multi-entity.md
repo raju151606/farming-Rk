@@ -1,6 +1,6 @@
 # Multi-entity research dossier
 
-Replace the example entries. Record scope, exclusions, evidence and research gaps here.
+Replace the example entries. Record scope, exclusions, evidence and research gaps here. For trade relationships (`imported_from`, `exported_to`), specify optional `reportingCountry` when the reporting country is not India (`country:india`), and set `geoEntity` and `partner` on bilateral trade observations so partner figures stay separate from total national trade.
 
 ```research-json
 {

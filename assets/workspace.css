@@ -76,6 +76,7 @@ input:not([type="checkbox"]), select { display: block; width: 100%; border: 1px 
 .catalog-row h2 a:hover, .plan-heading h2 a:hover { text-decoration: underline; }
 .catalog-row p:not(.kicker), .secondary-text { color: var(--subtle); }
 .notice { margin: .7rem 0; padding: .65rem .8rem; border-left: 3px solid #917243; background: #f7f2e8; color: #534222; }
+.notice ul { margin: .4rem 0 0; padding-left: 1.25rem; }
 .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: .9rem; margin-top: .85rem; align-items: start; }
 .connection-list, .observation-list, .relationship-list { padding: 0; margin: .65rem 0 0; list-style: none; }
 .connection-list li, .observation-list li, .relationship-list li { border-top: 1px solid var(--line); padding: .62rem 0; overflow-wrap: anywhere; }
@@ -93,11 +94,20 @@ input:not([type="checkbox"]), select { display: block; width: 100%; border: 1px 
 .prose h1 { font-size: 1.6rem; margin-top: 1rem; }
 .prose pre { overflow: auto; background: var(--soft); padding: .6rem; }
 
-.explorer-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem); gap: 1rem; align-items: start; }
+.explorer-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem); gap: 1rem; align-items: start; }
 .graph-workspace { padding: 0; overflow: hidden; }
 .map-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem; align-items: end; padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
-.map-toolbar label { width: min(100%, 22rem); }
-.map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding: .55rem 1rem; color: var(--subtle); font-size: .84rem; border-bottom: 1px solid var(--line); }
+.map-toolbar label { width: min(100%, 16rem); flex: 1 1 12rem; }
+.map-legend { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem 1rem; padding: .55rem 1rem; color: var(--subtle); font-size: .84rem; border-bottom: 1px solid var(--line); }
+.legend-group { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.legend-note { font-size: .8rem; }
+.pathway-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .55rem 1rem; background: #f8fbf9; border-bottom: 1px solid var(--line); font-size: .83rem; }
+.pathway-label { font-weight: 700; color: var(--subtle); }
+.pathway-chip { display: inline-flex; flex-direction: row; align-items: center; gap: .38rem; padding: .24rem .55rem; border: 1px solid var(--line); border-radius: 999px; background: white; font-weight: 600; font-size: .81rem; cursor: pointer; }
+.pathway-chip input { width: .92rem; height: .92rem; min-height: 0; margin: 0; accent-color: var(--edge-color, var(--green)); }
+.edge-swatch { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid var(--edge-color, var(--green)); }
+.edge-swatch.dashed { border-top-style: dashed; }
+.btn-link { border: none; background: transparent; color: var(--green); font-weight: 700; padding: .2rem .35rem; text-decoration: underline; }
 .dot { width: .62rem; height: .62rem; border-radius: 50%; background: var(--node); margin-left: .45rem; }
 .dot:first-child { margin-left: 0; }
 .product { --node: var(--product); --node-bg: #e5eff7; }
@@ -109,8 +119,8 @@ input:not([type="checkbox"]), select { display: block; width: 100%; border: 1px 
 #graph:active { cursor: grabbing; }
 .map-hint { position: absolute; pointer-events: none; bottom: .55rem; left: .75rem; background: #f8fcf9; color: var(--subtle); font-size: .83rem; padding: .25rem .45rem; border-radius: .3rem; }
 .graph-status { min-height: 2.6rem; border-top: 1px solid var(--line); padding: .6rem 1rem; color: var(--subtle); font-size: .88rem; }
-.graph-edge { stroke: #668079; stroke-width: 1.35; fill: none; }
-.graph-edge.cross { stroke-dasharray: 5 4; }
+.graph-edge { stroke: #668079; stroke-width: 1.75; fill: none; }
+.graph-edge.cross { stroke-width: 1.9; }
 .wave-orbit { fill: none; stroke: #789e90; stroke-width: 1; stroke-dasharray: 3 5; opacity: .43; }
 .wave-orbit.new-wave { animation: wave .6s ease-out; }
 @keyframes wave { from { transform: scale(.14); opacity: .75; } to { transform: scale(1); opacity: .43; } }
@@ -124,8 +134,18 @@ input:not([type="checkbox"]), select { display: block; width: 100%; border: 1px 
 .root-label { fill: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: 1.7px; }
 .graph-side .actions { margin-top: .75rem; }
 .graph-side h2 { overflow-wrap: anywhere; }
+.perspective-pill { display: inline-block; margin-top: .6rem; padding: .22rem .55rem; background: var(--soft); border: 1px solid var(--line); border-radius: .35rem; font-size: .84rem; color: var(--deep); }
 .side-heading { display: flex; justify-content: space-between; align-items: center; margin-top: 1.2rem; padding-top: .7rem; border-top: 1px solid var(--line); }
-.relationship-list { max-height: 18rem; overflow: auto; padding-right: .5rem; }
+.side-group-title { margin: .85rem 0 .25rem; font-size: .92rem; color: var(--deep); }
+.rel-row-head, .trade-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: .45rem; flex-wrap: wrap; }
+.cat-tag { font-size: .72rem; font-weight: 700; color: var(--cat-color, var(--subtle)); border: 1px solid color-mix(in srgb, var(--cat-color, var(--line)) 35%, transparent); background: color-mix(in srgb, var(--cat-color, var(--soft)) 8%, white); padding: .08rem .42rem; border-radius: 999px; white-space: nowrap; }
+.trade-sentence { margin-top: .3rem; font-size: .88rem; font-weight: 560; }
+.trade-facts { margin: .35rem 0; padding-left: 1.1rem; font-size: .85rem; color: var(--ink); }
+.trade-facts li { border-top: 0; padding: .15rem 0; }
+.trade-facts strong { display: inline; }
+.record-actions { align-items: end; }
+.record-actions label { min-width: min(100%, 14rem); }
+.relationship-list { max-height: 24rem; overflow: auto; padding-right: .5rem; }
 .relationship-list a { font-size: .83rem; }
 .relationship-button { padding: 0; border: none; background: transparent; text-align: start; color: var(--green); font-weight: 700; }
 .relationship-button:hover { text-decoration: underline; }
