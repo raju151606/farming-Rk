@@ -1,9 +1,18 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { marked } from 'marked'
 import { expandInventory } from './inventory.mjs'
+import { readResearch } from './research.mjs'
+import { writeWorkspace } from './workspace.mjs'
 
+let database
+try {
+  database = await readResearch('content/research')
+} catch (error) {
+  if (error.report) console.error(JSON.stringify(error.report, null, 2))
+  throw error
+}
 const dossier = await readFile('content/dossier.md', 'utf8')
-const { shortlist, products, materials } = JSON.parse(await readFile('content/catalog.json', 'utf8'))
+const { products, materials } = JSON.parse(await readFile('content/catalog.json', 'utf8'))
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char])
@@ -44,10 +53,6 @@ const namedLinks = (entries, route) => entries.map(([id, item]) =>
   `<li><a href="${route(id)}">${escape(item.name ?? item.title)}</a></li>`
 ).join('')
 const chapterList = (base = '') => chapters.map(chapter => `<li><a href="${base}${chapter.slug}.html">${escape(chapter.title)}</a></li>`).join('')
-const productCard = id => {
-  const product = products[id]
-  return `<a class="product-card" href="products/${id}.html"><span class="eyebrow">${escape(product.sector)}</span><h3>${escape(product.name)}</h3><p>${escape(product.description)}</p><span class="card-meta">${product.materials.length} mapped ${product.materials.length === 1 ? 'ingredient' : 'ingredients'}</span></a>`
-}
 const sourceChain = material => `<ol class="chain">
   <li><span class="eyebrow">Tier 2 · Processed material</span><strong>${escape(material.processed ?? 'Processing intermediate unspecified')}</strong></li>
   <li><span class="eyebrow">Tier 3 · Agricultural source</span><strong>${escape(material.source)}</strong>${material.harvestedPart ? `<span>Harvested part: ${escape(material.harvestedPart)}</span>` : ''}${material.botanical ? `<span>${escape(material.botanical)}</span>` : ''}</li>
@@ -64,7 +69,7 @@ function page(title, body, { section = 'home', root = '../' } = {}) {
 <title>${escape(title)} | India Materials Research</title><link rel="stylesheet" href="${root}assets/site.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="shell header-inner"><a class="brand" href="${root}index.html"><span class="brand-mark" aria-hidden="true">✳</span> India Materials Research</a>
-<nav aria-label="Main navigation">${nav('Shortlist', 'index.html', section === 'home')}${nav('Supply chains', catalogIndex, section === 'catalog')}${nav('Opportunity dossiers', dossierIndex, section === 'opportunities')}${nav('Research chapters', researchIndex, section === 'research')}</nav></div></header>
+<nav aria-label="Main navigation">${nav('Research workspace', 'index.html', false)}${nav('Supply chains', catalogIndex, section === 'catalog')}${nav('Opportunity dossiers', dossierIndex, section === 'opportunities')}${nav('Research chapters', researchIndex, section === 'research')}</nav></div></header>
 <main class="shell" id="main">${body}</main>
 <footer class="shell footer"><span>India Materials Research</span><span>Exploratory dossier · v0.1</span></footer>
 </body></html>`
@@ -74,8 +79,12 @@ async function emit(path, html) {
   await writeFile('dist/' + path, html)
 }
 
-for (const id of shortlist) {
-  if (!Object.hasOwn(products, id)) throw new Error('Unknown shortlisted product: ' + id)
+for (const entity of Object.values(database.entities)) {
+  if (entity.profile && !profiles.has(entity.profile)) throw new Error(entity.file + ': missing historical profile ' + entity.profile)
+}
+if (process.argv.includes('--validate')) {
+  console.log(JSON.stringify(database.report, null, 2))
+  process.exit(0)
 }
 for (const [id, product] of Object.entries(products)) {
   for (const material of product.materials) {
@@ -88,16 +97,6 @@ for (const material of Object.values(materials)) {
 await rm('dist', { recursive: true, force: true })
 await Promise.all(['dist', 'dist/products', 'dist/materials', 'dist/research', 'dist/catalog', 'dist/opportunities'].map(directory => mkdir(directory, { recursive: true })))
 await cp('assets', 'dist/assets', { recursive: true })
-
-await emit('index.html', page('Shortlist', `
-<section class="hero"><div><p class="eyebrow">Agricultural &amp; industrial import substitution</p>
-<h1>From finished product<br>to farm source.</h1>
-<p>Explore the ingredients behind India’s finished goods and the agricultural sources that supply them.</p></div></section>
-<section class="section"><h2>Product shortlist</h2>
-<div class="product-grid">${shortlist.map(productCard).join('')}</div></section>
-<section class="section chapter-preview"><div><h2>Supply-chain catalog</h2><p>Browse the full inventory by industry and end use.</p></div><a class="button" href="${catalogIndex}">Browse supply chains</a></section>
-<section class="section chapter-preview"><div><h2>Research chapters</h2><p>Explore the methodology, trade data, opportunity dossiers and source notes.</p></div><a class="button" href="${researchIndex}">Browse all ${chapters.length} chapters</a></section>
-`, { root: './' }))
 
 for (const [id, product] of Object.entries(products)) {
   const branchMaterials = product.materials.map(id => [id, materials[id]])
@@ -165,6 +164,7 @@ await emit(researchIndex, page('Research chapters', `
 <div class="page-intro"><p class="eyebrow">Working dossier · v0.1</p><h1>Research chapters</h1>
 </div>
 <div class="prose">${markdown(frontMatter)}</div>
+<p><a href="../catalog/index.html">Browse the v0.1 inventory</a> · <a href="../opportunities/index.html">All v0.1 opportunity dossiers</a></p>
 <ol class="chapter-index">${chapterList()}</ol>`, { section: 'research' }))
 
 for (const [index, chapter] of chapters.entries()) {
@@ -176,3 +176,6 @@ for (const [index, chapter] of chapters.entries()) {
   </nav>`, { section: 'research' }))
 }
 console.log(`Built ${chapters.length} chapters, ${Object.keys(products).length} product pages and ${Object.keys(materials).length} ingredient pages.`)
+
+await writeWorkspace(database)
+console.log('Structured research:', database.report.counts)

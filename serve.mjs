@@ -9,9 +9,10 @@ const { values } = parseArgs({
 const root = resolve('dist')
 const host = values.host ?? process.env.SITE_HOST ?? '127.0.0.1'
 const port = Number(values.port ?? process.env.SITE_PORT ?? 3000)
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8' }
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' }
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end()
     return
@@ -30,4 +31,5 @@ createServer(async (request, response) => {
   } catch (error) {
     response.writeHead(error instanceof URIError ? 400 : error.code === 'ENOENT' ? 404 : 500).end()
   }
-}).listen(port, host, () => console.log(`Research site running at http://${host}:${port}`))
+})
+server.listen(port, host, () => console.log(`Research site running at http://${host}:${server.address().port}`))
