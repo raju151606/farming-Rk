@@ -125,3 +125,28 @@ th { background: #e3ece3; }
   .branches details:first-child::after { left: 50%; }
   .branches details:last-child::after { right: 50%; }
 }
+
+.catalog-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+}
+.catalog-group {
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: white;
+}
+.catalog-group h2 { font-size: 1.45rem; }
+.catalog-group li { margin-block: .35rem; }
+.inventory-entries { padding-left: 1.2rem; }
+.inventory-entries li { margin-block: .55rem; }
+.inventory-entries span { display: block; }
+.branches-many {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  padding-top: 0;
+}
+.branches-many details { max-width: none; }
+.branches-many details::before, .branches-many details::after { display: none; }
