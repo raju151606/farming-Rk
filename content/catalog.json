@@ -1,0 +1,16 @@
+{
+  "shortlist": ["perfume", "chocolate", "incense-sticks"],
+  "products": {
+    "perfume": { "name": "Perfume", "sector": "Fragrance", "description": "Trace aromatic ingredients back to the leaves, roots and wood they come from.", "materials": ["patchouli-oil", "vetiver-oil", "sandalwood-oil"] },
+    "chocolate": { "name": "Chocolate", "sector": "Food processing", "description": "Follow cocoa butter from confectionery back to the cocoa tree.", "materials": ["cocoa-butter"] },
+    "incense-sticks": { "name": "Incense sticks", "sector": "Household fragrance", "description": "Explore the bamboo core and aromatic ingredients used in incense.", "materials": ["bamboo-sticks", "patchouli-oil"] },
+    "soap": { "name": "Soap", "sector": "Personal care", "description": "Explore patchouli oil as a fragrance ingredient in soap.", "materials": ["patchouli-oil"] }
+  },
+  "materials": {
+    "patchouli-oil": { "name": "Patchouli oil", "processed": "Dried patchouli leaves", "source": "Patchouli plant", "botanical": "Pogostemon cablin", "dossier": "001" },
+    "vetiver-oil": { "name": "Vetiver oil", "processed": "Prepared vetiver roots", "source": "Vetiver grass", "botanical": "Chrysopogon zizanioides" },
+    "sandalwood-oil": { "name": "Sandalwood oil", "processed": "Sandalwood heartwood chips", "source": "Sandalwood tree", "botanical": "Santalum album", "dossier": "006" },
+    "cocoa-butter": { "name": "Cocoa butter", "processed": "Processed cocoa beans and cocoa liquor", "source": "Cocoa tree", "botanical": "Theobroma cacao", "dossier": "004" },
+    "bamboo-sticks": { "name": "Bamboo sticks", "processed": "Split and dried bamboo culms", "source": "Industrial bamboo", "botanical": "Bambusa tulda is one candidate species", "dossier": "002" }
+  }
+}
